@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order book depth · Market Simulator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: docs page, fixed left nav grouped by data category, one dataset per page */
+:root{
+  --bg:#ffffff; --side:#f7f8fa; --fg:#1d2230; --muted:#5d6475; --line:#e3e6ec;
+  --accent:#4f5bd5; --accent-bg:#eceefc; --code-bg:#f3f4f8; --row-alt:#fafbfc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14161c; --side:#1a1d25; --fg:#e4e7ee; --muted:#9aa1b1; --line:#2c303b;
+  --accent:#9aa3f5; --accent-bg:#262a45; --code-bg:#20232d; --row-alt:#181b22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14161c; --side:#1a1d25; --fg:#e4e7ee; --muted:#9aa1b1; --line:#2c303b;
+  --accent:#9aa3f5; --accent-bg:#262a45; --code-bg:#20232d; --row-alt:#181b22; color-scheme:dark}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.6}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+nav{background:var(--side);border-right:1px solid var(--line);padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px}
+.brand{font-weight:600;font-size:16px;margin:0 0 24px 8px}
+.brand span{color:var(--muted);font-weight:400;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
+.group{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 6px 8px}
+nav a{display:block;padding:6px 10px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav a.on{background:var(--accent-bg);color:var(--accent);font-weight:500}
+main{padding-block:48px 80px;padding-left:max(16px,48px);padding-right:max(16px,env(safe-area-inset-right,0px),48px);min-width:0}
+.content{max-width:1080px}
+h1{font-size:32px;font-weight:600;margin:0 0 20px;letter-spacing:-.01em}
+h2{font-size:20px;font-weight:600;margin:44px 0 14px}
+h3{font-size:16px;font-weight:600;margin:28px 0 10px}
+p{margin:0 0 12px;max-width:80ch}
+main a{color:var(--accent)}
+main ul{margin:0 0 12px;padding-left:22px;max-width:80ch}
+.content>ul>li{margin-bottom:8px}
+/* plan page: lead, status line, cards */
+.lead{font-size:18px;line-height:1.55;max-width:62ch;margin-bottom:16px}
+.status{display:inline-flex;align-items:baseline;gap:9px;font-size:13.5px;color:var(--muted);background:var(--side);border:1px solid var(--line);border-radius:8px;padding:7px 14px;max-width:none}
+.status .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
+.cards{display:grid;gap:16px;margin-top:18px}
+.cards.three{grid-template-columns:minmax(0,1fr) minmax(0,1.38fr) minmax(0,1.5fr)}  /* widths follow the text lengths, so the three cards end level */
+.cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:20px 22px;background:var(--bg)}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{font-size:14.5px;line-height:1.6;margin:0 0 14px;max-width:none}
+.card p:last-child{margin-bottom:0}
+.card .num{align-self:flex-start;font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--accent);background:var(--accent-bg);border-radius:6px;padding:2px 9px;margin-bottom:12px}
+.card .data{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.card .data span{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+main a.tag{font-size:12.5px;color:var(--fg);text-decoration:none;background:var(--side);border:1px solid var(--line);border-radius:999px;padding:2px 11px;white-space:nowrap}
+main a.tag:hover{color:var(--accent);border-color:var(--accent)}
+main a.tag.opt{border-style:dashed;color:var(--muted)}
+.card .q{font-weight:500;margin-bottom:8px}
+.card .check{color:var(--muted)}
+@media (max-width:1180px){.cards.three{grid-template-columns:1fr}}
+@media (max-width:760px){.cards.two{grid-template-columns:1fr} .lead{font-size:17px}}
+code{white-space:nowrap;font-family:var(--mono);font-size:12.5px;color:var(--accent);background:var(--code-bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.box{border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;background:var(--side);border-bottom:1px solid var(--line);padding:10px 16px;white-space:nowrap}
+td{padding:9px 16px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:var(--row-alt)}
+.facts td:first-child{width:150px;color:var(--muted);white-space:nowrap}
+.facts .sub{margin-top:8px}
+.facts .t{white-space:nowrap}
+.facts ul{margin:4px 0 0;padding-left:20px}
+.ex th,.ex td{white-space:nowrap;font-family:var(--mono);font-size:12.5px;padding:8px 14px}
+.ex th code{font-size:12px}
+.ex td.null{color:var(--muted);opacity:.6}
+.ex tr.split td{border-top:2px solid var(--muted)}
+.code pre{margin:0;padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.6;white-space:pre}
+p.after{margin-top:14px}
+.hint{color:var(--muted);font-size:13px;margin-top:10px}
+@media (max-width:760px){.facts.stack td{display:block;width:auto} .facts.stack td:first-child{width:auto;font-weight:600;padding-bottom:0} .facts.stack td+td{border-top:0;padding-top:4px} .facts td:first-child{width:1%} .wrap{grid-template-columns:1fr;min-height:0} nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;border-right:0;border-bottom:1px solid var(--line);padding-block:12px} .brand{margin:0 10px 0 0;width:100%} .group{width:100%;margin:6px 0 0 2px} main{padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="brand">Market Simulator</div>
+  <div class="group">Plan</div>
+  <a href="./">Research plan</a>
+  <div class="group">Data</div>
+  <a href="fills.html">Fills</a>
+  <a href="transactions.html">Transactions</a>
+  <a href="snapshots.html">Snapshots</a>
+  <a href="bookdiffs.html">Book diffs</a>
+  <a class="on" href="levels.html">Order book depth</a>
+  <a href="events.html">Funding &amp; transfers</a>
+  <a href="contexts.html">Asset contexts</a>
+</nav>
+<main><div class="content">
+  <h1>Order book depth</h1>
+  <p><b>Order book depth</b> data are pictures of the best prices on each side of each order book, taken again and again through the day; how often is given under Interval. For each price they give the total size resting there (in Hyperliquid's own files also the number of orders). They do not show single orders or accounts; for those, see Snapshots and Book diffs.</p>
+  <p>There are two sources: Hyperliquid's own archive on S3, with up to 20 levels per side, and Tardis, a market-data vendor that records Hyperliquid's public feed, with 5 levels per side. In the hour used for both examples (BTC, 2026-05-08 00:00 to 01:00 UTC), Hyperliquid's file has 6,641 rows and Tardis has 6,554; 6,513 Tardis rows have a Hyperliquid row with the same timestamp, and in all 6,513 the top 5 levels are identical.</p>
+
+  <h2>Hyperliquid S3 (<code>market_data</code>)</h2>
+  <p>Hyperliquid's archive at <code>s3://hyperliquid-archive/market_data/</code> (requester pays), one file per market per hour. We have not downloaded it; the facts below come from the S3 file listing and from sample files.</p>
+  <div class="box"><table class="facts"><tbody>
+    <tr><td>Time range</td><td><span class="t">2023-04-15 00:00</span> to <span class="t">2026-12-02 24:00</span> UTC, still being added
+      <div class="sub">Missing (no files):</div>
+      <ul>
+        <li><span class="t">2024-01-10 00:00</span> to <span class="t">2024-01-11 17:00</span></li>
+        <li><span class="t">2024-02-01 00:00</span> to <span class="t">2024-02-02 04:00</span></li>
+        <li><span class="t">2025-10-16 11:00</span> to <span class="t">2025-10-23 00:00</span></li>
+        <li><span class="t">2025-11-17 13:00</span> to <span class="t">2025-11-26 00:00</span></li>
+        <li>All of <span class="t">2026-07-08</span></li>
+        <li><span class="t">2026-07-11 13:00</span> to <span class="t">2026-07-18 00:00</span></li>
+        <li>The last hour (23:00 to 24:00) of <span class="t">2024-06-14</span>, <span class="t">2024-07-15</span>, <span class="t">2024-07-21</span>, <span class="t">2024-07-25</span>, <span class="t">2024-07-26</span>, <span class="t">2024-07-30</span>, <span class="t">2024-10-09</span>, <span class="t">2024-10-12</span>, <span class="t">2026-08-24</span>, <span class="t">2026-09-04</span>, <span class="t">2026-09-13</span>, <span class="t">2026-09-17</span></li>
+      </ul></td></tr>
+    <tr><td>Interval</td><td>Varies over time (BTC, ETH, HYPE and DOGE sampled):
+      <ul>
+        <li>about every 0.14 seconds on <span class="t">2023-04-15</span></li>
+        <li>about every 0.5 to 0.6 seconds on every sampled day from <span class="t">2023-06-01</span> to <span class="t">2026-06-13</span> (5,200 to 6,600 rows per hour)</li>
+        <li>about every 2.2 seconds from <span class="t">2026-06-15</span> to <span class="t">2026-06-19</span></li>
+        <li>about every 5.4 seconds from <span class="t">2026-06-20</span> to <span class="t">2026-11-09</span> (about 670 rows per hour)</li>
+        <li>from <span class="t">2026-11-10</span> only 60 to 90 rows per hour, unevenly spaced</li>
+      </ul></td></tr>
+    <tr><td>Levels</td><td>Up to 20 per side</td></tr>
+    <tr><td>Files</td><td>4,569,483 (one per market per hour)</td></tr>
+    <tr><td>Size</td><td>1.70 TB compressed (lz4)</td></tr>
+    <tr><td>Markets</td><td>Perps on the main exchange only (13 markets on the first day, 179 on 2026-12-02, 234 different markets in all); no HIP-3 perps, no spot</td></tr>
+  </tbody></table></div>
+  <h3>Example</h3>
+  <p>One row of the BTC file for 2026-05-08 00:00 UTC, at 00:10:00.358, with 5 of the 20 levels on each side kept. <code>n</code> is the number of orders at the level.</p>
+  <div class="box code"><pre>{&quot;time&quot;: &quot;2026-05-08T00:10:00.667567240&quot;, &quot;ver_num&quot;: 1, &quot;raw&quot;: {&quot;channel&quot;: &quot;l2Book&quot;, &quot;data&quot;: {&quot;coin&quot;: &quot;BTC&quot;, &quot;time&quot;: 1778199000358, &quot;levels&quot;: [
+    [{&quot;px&quot;: &quot;80055.0&quot;, &quot;sz&quot;: &quot;1.45076&quot;, &quot;n&quot;: 3},
+     {&quot;px&quot;: &quot;80054.0&quot;, &quot;sz&quot;: &quot;0.15781&quot;, &quot;n&quot;: 4},
+     {&quot;px&quot;: &quot;80053.0&quot;, &quot;sz&quot;: &quot;0.00781&quot;, &quot;n&quot;: 3},
+     {&quot;px&quot;: &quot;80052.0&quot;, &quot;sz&quot;: &quot;0.00344&quot;, &quot;n&quot;: 4},
+     {&quot;px&quot;: &quot;80051.0&quot;, &quot;sz&quot;: &quot;0.01968&quot;, &quot;n&quot;: 3},
+     ... 15 more bid levels ...],
+    [{&quot;px&quot;: &quot;80056.0&quot;, &quot;sz&quot;: &quot;7.31568&quot;, &quot;n&quot;: 53},
+     {&quot;px&quot;: &quot;80057.0&quot;, &quot;sz&quot;: &quot;2.68883&quot;, &quot;n&quot;: 6},
+     {&quot;px&quot;: &quot;80058.0&quot;, &quot;sz&quot;: &quot;3.92269&quot;, &quot;n&quot;: 9},
+     {&quot;px&quot;: &quot;80059.0&quot;, &quot;sz&quot;: &quot;4.94837&quot;, &quot;n&quot;: 10},
+     {&quot;px&quot;: &quot;80060.0&quot;, &quot;sz&quot;: &quot;0.73095&quot;, &quot;n&quot;: 9},
+     ... 15 more ask levels ...]
+]}}}</pre></div>
+  <p class="hint">Scroll right for the full lines.</p>
+
+  <h2>Tardis (<code>book_snapshot_5</code>)</h2>
+  <p>Downloaded from Tardis. One file per market per day; <code>timestamp</code> is the exchange time and <code>local_timestamp</code> the time Tardis received the row, both in microseconds.</p>
+  <div class="box"><table class="facts"><tbody>
+    <tr><td>Time range</td><td><span class="t">2024-10-29</span> to <span class="t">2026-10-21</span> UTC
+      <div class="sub">Each market has its own first and last day (BTC and 9 others from 2024-10-29, most from 2025-03-25 or later; 341 markets run to 2026-10-21). Inside each market's range no day is missing.</div>
+      <div class="sub">7 files stop part-way through the day: ATOM <span class="t">2025-05-14</span>, ATOM <span class="t">2025-05-15</span>, ATOM <span class="t">2025-05-16</span>, AVAX <span class="t">2025-03-15</span>, DYDX <span class="t">2025-04-28</span>, ENA <span class="t">2025-02-08</span>, ENA <span class="t">2025-02-09</span>.</div></td></tr>
+    <tr><td>Interval</td><td>About one row every 0.55 seconds (BTC, measured on six days from 2025-03 to 2026-10)</td></tr>
+    <tr><td>Levels</td><td>5 per side</td></tr>
+    <tr><td>Files</td><td>140,679 (one per market per day)</td></tr>
+    <tr><td>Size</td><td>386.5 GB compressed (gzip CSV)</td></tr>
+    <tr><td>Markets</td><td>451: 199 perps on the main exchange and 252 HIP-3 perps; no spot</td></tr>
+  </tbody></table></div>
+  <h3>Example</h3>
+  <p>Three rows of BTC on 2026-05-08, all 24 columns. The first row is the same moment as the Hyperliquid example above.</p>
+  <div class="box"><table class="ex"><thead><tr><th><code>exchange</code></th><th><code>symbol</code></th><th><code>timestamp</code></th><th><code>local_timestamp</code></th><th><code>asks[0].price</code></th><th><code>asks[0].amount</code></th><th><code>bids[0].price</code></th><th><code>bids[0].amount</code></th><th><code>asks[1].price</code></th><th><code>asks[1].amount</code></th><th><code>bids[1].price</code></th><th><code>bids[1].amount</code></th><th><code>asks[2].price</code></th><th><code>asks[2].amount</code></th><th><code>bids[2].price</code></th><th><code>bids[2].amount</code></th><th><code>asks[3].price</code></th><th><code>asks[3].amount</code></th><th><code>bids[3].price</code></th><th><code>bids[3].amount</code></th><th><code>asks[4].price</code></th><th><code>asks[4].amount</code></th><th><code>bids[4].price</code></th><th><code>bids[4].amount</code></th></tr></thead><tbody>
+<tr><td>hyperliquid</td><td>BTC</td><td>1778199000358000</td><td>1778199000573567</td><td>80056</td><td>7.31568</td><td>80055</td><td>1.45076</td><td>80057</td><td>2.68883</td><td>80054</td><td>0.15781</td><td>80058</td><td>3.92269</td><td>80053</td><td>0.00781</td><td>80059</td><td>4.94837</td><td>80052</td><td>0.00344</td><td>80060</td><td>0.73095</td><td>80051</td><td>0.01968</td></tr>
+<tr><td>hyperliquid</td><td>BTC</td><td>1778199000891000</td><td>1778199001096323</td><td>80056</td><td>10.78173</td><td>80055</td><td>0.00062</td><td>80057</td><td>1.43971</td><td>80054</td><td>0.15781</td><td>80058</td><td>1.6743</td><td>80053</td><td>0.00781</td><td>80059</td><td>4.94837</td><td>80052</td><td>0.00344</td><td>80060</td><td>0.73095</td><td>80051</td><td>0.01968</td></tr>
+<tr><td>hyperliquid</td><td>BTC</td><td>1778199001430000</td><td>1778199001621161</td><td>80056</td><td>7.25033</td><td>80055</td><td>1.22238</td><td>80057</td><td>1.43971</td><td>80054</td><td>0.15781</td><td>80058</td><td>5.1718</td><td>80053</td><td>0.00781</td><td>80059</td><td>4.94837</td><td>80052</td><td>0.00344</td><td>80060</td><td>0.73095</td><td>80051</td><td>0.01968</td></tr>
+  </tbody></table></div>
+  <p class="hint">Scroll right for all columns.</p>
+</div></main>
+</div>
+</body>
+</html>

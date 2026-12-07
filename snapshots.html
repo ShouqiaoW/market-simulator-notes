@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snapshots · Market Simulator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: docs page, fixed left nav grouped by data category, one dataset per page */
+:root{
+  --bg:#ffffff; --side:#f7f8fa; --fg:#1d2230; --muted:#5d6475; --line:#e3e6ec;
+  --accent:#4f5bd5; --accent-bg:#eceefc; --code-bg:#f3f4f8; --row-alt:#fafbfc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14161c; --side:#1a1d25; --fg:#e4e7ee; --muted:#9aa1b1; --line:#2c303b;
+  --accent:#9aa3f5; --accent-bg:#262a45; --code-bg:#20232d; --row-alt:#181b22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14161c; --side:#1a1d25; --fg:#e4e7ee; --muted:#9aa1b1; --line:#2c303b;
+  --accent:#9aa3f5; --accent-bg:#262a45; --code-bg:#20232d; --row-alt:#181b22; color-scheme:dark}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.6}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+nav{background:var(--side);border-right:1px solid var(--line);padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px}
+.brand{font-weight:600;font-size:16px;margin:0 0 24px 8px}
+.brand span{color:var(--muted);font-weight:400;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
+.group{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 6px 8px}
+nav a{display:block;padding:6px 10px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav a.on{background:var(--accent-bg);color:var(--accent);font-weight:500}
+main{padding-block:48px 80px;padding-left:max(16px,48px);padding-right:max(16px,env(safe-area-inset-right,0px),48px);min-width:0}
+.content{max-width:1080px}
+h1{font-size:32px;font-weight:600;margin:0 0 20px;letter-spacing:-.01em}
+h2{font-size:20px;font-weight:600;margin:44px 0 14px}
+h3{font-size:16px;font-weight:600;margin:28px 0 10px}
+p{margin:0 0 12px;max-width:80ch}
+main a{color:var(--accent)}
+main ul{margin:0 0 12px;padding-left:22px;max-width:80ch}
+.content>ul>li{margin-bottom:8px}
+/* plan page: lead, status line, cards */
+.lead{font-size:18px;line-height:1.55;max-width:62ch;margin-bottom:16px}
+.status{display:inline-flex;align-items:baseline;gap:9px;font-size:13.5px;color:var(--muted);background:var(--side);border:1px solid var(--line);border-radius:8px;padding:7px 14px;max-width:none}
+.status .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
+.cards{display:grid;gap:16px;margin-top:18px}
+.cards.three{grid-template-columns:minmax(0,1fr) minmax(0,1.38fr) minmax(0,1.5fr)}  /* widths follow the text lengths, so the three cards end level */
+.cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:20px 22px;background:var(--bg)}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{font-size:14.5px;line-height:1.6;margin:0 0 14px;max-width:none}
+.card p:last-child{margin-bottom:0}
+.card .num{align-self:flex-start;font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--accent);background:var(--accent-bg);border-radius:6px;padding:2px 9px;margin-bottom:12px}
+.card .data{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.card .data span{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+main a.tag{font-size:12.5px;color:var(--fg);text-decoration:none;background:var(--side);border:1px solid var(--line);border-radius:999px;padding:2px 11px;white-space:nowrap}
+main a.tag:hover{color:var(--accent);border-color:var(--accent)}
+main a.tag.opt{border-style:dashed;color:var(--muted)}
+.card .q{font-weight:500;margin-bottom:8px}
+.card .check{color:var(--muted)}
+@media (max-width:1180px){.cards.three{grid-template-columns:1fr}}
+@media (max-width:760px){.cards.two{grid-template-columns:1fr} .lead{font-size:17px}}
+code{white-space:nowrap;font-family:var(--mono);font-size:12.5px;color:var(--accent);background:var(--code-bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.box{border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;background:var(--side);border-bottom:1px solid var(--line);padding:10px 16px;white-space:nowrap}
+td{padding:9px 16px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:var(--row-alt)}
+.facts td:first-child{width:150px;color:var(--muted);white-space:nowrap}
+.facts .sub{margin-top:8px}
+.facts .t{white-space:nowrap}
+.facts ul{margin:4px 0 0;padding-left:20px}
+.ex th,.ex td{white-space:nowrap;font-family:var(--mono);font-size:12.5px;padding:8px 14px}
+.ex th code{font-size:12px}
+.ex td.null{color:var(--muted);opacity:.6}
+.ex tr.split td{border-top:2px solid var(--muted)}
+.code pre{margin:0;padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.6;white-space:pre}
+p.after{margin-top:14px}
+.hint{color:var(--muted);font-size:13px;margin-top:10px}
+@media (max-width:760px){.facts.stack td{display:block;width:auto} .facts.stack td:first-child{width:auto;font-weight:600;padding-bottom:0} .facts.stack td+td{border-top:0;padding-top:4px} .facts td:first-child{width:1%} .wrap{grid-template-columns:1fr;min-height:0} nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;border-right:0;border-bottom:1px solid var(--line);padding-block:12px} .brand{margin:0 10px 0 0;width:100%} .group{width:100%;margin:6px 0 0 2px} main{padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="brand">Market Simulator</div>
+  <div class="group">Plan</div>
+  <a href="./">Research plan</a>
+  <div class="group">Data</div>
+  <a href="fills.html">Fills</a>
+  <a href="transactions.html">Transactions</a>
+  <a class="on" href="snapshots.html">Snapshots</a>
+  <a href="bookdiffs.html">Book diffs</a>
+  <a href="levels.html">Order book depth</a>
+  <a href="events.html">Funding &amp; transfers</a>
+  <a href="contexts.html">Asset contexts</a>
+</nav>
+<main><div class="content">
+  <h1>Snapshots</h1>
+  <p><b>Snapshots</b> are full copies of the exchange state right after one block: every account with its balances and positions, and every resting order in every book.</p>
+  <p>Hyperliquid does not publish snapshots. They are not in its S3 buckets, and past ones cannot be downloaded afterwards. The only way to get them is to run a Hyperliquid node yourself and keep it running: the node writes a snapshot to disk (<code>periodic_abci_states</code>) about once an hour, as it goes. The snapshots here come from a node we ran.</p>
+
+  <h2>Overview</h2>
+  <p>Because the snapshots come from our own node, the record is not complete. Some hours have no snapshot; they are listed under Time range.</p>
+  <div class="box"><table class="facts"><tbody>
+    <tr><td>Time range</td><td><span class="t">2025-10-20 08:37:41</span> to <span class="t">2026-05-19 23:08:01</span> UTC
+      <div class="sub">One snapshot about every hour (every 50,000 blocks). Before <span class="t">2025-10-29 08:13</span>, one about every two hours (every 100,000 blocks).</div>
+      <div class="sub">Missing: no snapshot between</div>
+      <ul>
+        <li><span class="t">2025-11-25 11:56</span> and <span class="t">14:11</span></li>
+        <li><span class="t">2025-12-04 02:48</span> and <span class="t">05:04</span></li>
+        <li><span class="t">2026-01-26 23:08</span> and <span class="t">2026-01-27 06:53</span></li>
+        <li><span class="t">2026-01-27 06:53</span> and <span class="t">2026-01-28 00:37</span></li>
+        <li><span class="t">2026-02-14 03:26</span> and <span class="t">05:45</span></li>
+        <li><span class="t">2026-05-04 15:55</span> and <span class="t">17:51</span></li>
+        <li><span class="t">2026-05-18 13:37</span> and <span class="t">18:26</span></li>
+      </ul></td></tr>
+    <tr><td>Snapshots</td><td>4,555</td></tr>
+    <tr><td>Size</td><td>2.18 TB compressed</td></tr>
+    <tr><td>Markets</td><td>Perps, HIP-3 perps, spot, prediction markets</td></tr>
+  </tbody></table></div>
+
+  <h2>Example</h2>
+  <p>The snapshot of block 988,000,000 (2026-05-08 00:10:35 UTC), cut down to four pieces: the block height and time, one account with a short BTC position, the two best bid and ask levels of the BTC book, and the first order in the queue at the best bid. The full snapshot has 1,674,253 accounts on the main exchange and 412,156 resting orders in 403 perp books, 311 spot books and 10 prediction-market books.</p>
+  <div class="box code"><pre>{&quot;exchange&quot;: {
+    &quot;locus&quot;: {
+      &quot;ctx&quot;: {&quot;height&quot;: 988000000, &quot;time&quot;: &quot;2026-05-08T00:10:35.361387825&quot;, &quot;next_oid&quot;: 415733381707, ... 10 more fields ...},
+      &quot;cls&quot;: [
+        {&quot;user_states&quot;: {
+           &quot;user_to_state&quot;: [
+             [&quot;0x000d8bca75bdab7c239b7e5b48351250b6b7a595&quot;, {&quot;u&quot;: 713571175, &quot;p&quot;: {&quot;p&quot;: [[0, {&quot;s&quot;: -800, &quot;l&quot;: {&quot;C&quot;: 40}, &quot;M&quot;: 56, &quot;f&quot;: {&quot;a&quot;: -422614, &quot;o&quot;: -301151, &quot;c&quot;: -278375}, &quot;e&quot;: 637627000}]], &quot;n&quot;: 1}, &quot;D&quot;: [... 6 days ...], &quot;S&quot;: {&quot;s&quot;: 152672, &quot;r&quot;: 152672}}],
+             ... 1,674,252 more accounts ...
+           ],
+           ... 5 more fields ...},
+         ... 17 more fields ...},
+        ... 8 more perp exchanges (HIP-3) ...
+      ],
+      ... 14 more fields ...
+    },
+    &quot;perp_dexs&quot;: [
+      {&quot;books&quot;: [
+         {&quot;asset&quot;: 0,
+          &quot;halfs&quot;: [
+            {&quot;levels&quot;: [[-800360, {&quot;f&quot;: 51596, &quot;l&quot;: 15288}], [-800350, {&quot;f&quot;: 34940, &quot;l&quot;: 14765}], ... 13,449 more bid levels ...]},
+            {&quot;levels&quot;: [[800370, {&quot;f&quot;: 54818, &quot;l&quot;: 48400}], [800380, {&quot;f&quot;: 22764, &quot;l&quot;: 49034}], ... 7,844 more ask levels ...]}],
+          &quot;bod&quot;: {&quot;e&quot;: [
+              ... 51,596 entries ...
+              {&quot;o&quot;: {&quot;n&quot;: 11825, &quot;r&quot;: 23646, &quot;O&quot;: 25281, &quot;u&quot;: &quot;0xf5d81a135f756ca16544e53c20fc20643ec3ad53&quot;, &quot;t&quot;: &quot;Alo&quot;, &quot;c&quot;: {&quot;t&quot;: 1778199022062, &quot;S&quot;: 25281, &quot;c&quot;: &quot;0x419f68f0fccdfa11271f8c2a41503d38&quot;, &quot;s&quot;: &quot;B&quot;, &quot;l&quot;: 800360}, &quot;o&quot;: 415733212681}},
+              ... 5,706 entries ...],
+            &quot;l&quot;: 51402, &quot;n&quot;: 52433},
+          &quot;last_trade_px&quot;: 800370, &quot;total_sz&quot;: 1308876407,
+          ... 3 more fields ...},
+         ... 229 more books ...],
+       ... 2 more fields ...},
+      ... 8 more perp exchanges (HIP-3) ...
+    ],
+    &quot;spot_books&quot;: [... 321 books ...],
+    ... 56 more fields ...
+}}</pre></div>
+  <p class="hint">Scroll right for the full lines. The file itself is MessagePack; it is shown here as JSON.</p>
+</div></main>
+</div>
+</body>
+</html>

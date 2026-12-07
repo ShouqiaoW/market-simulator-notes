@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funding &amp; transfers · Market Simulator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: docs page, fixed left nav grouped by data category, one dataset per page */
+:root{
+  --bg:#ffffff; --side:#f7f8fa; --fg:#1d2230; --muted:#5d6475; --line:#e3e6ec;
+  --accent:#4f5bd5; --accent-bg:#eceefc; --code-bg:#f3f4f8; --row-alt:#fafbfc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14161c; --side:#1a1d25; --fg:#e4e7ee; --muted:#9aa1b1; --line:#2c303b;
+  --accent:#9aa3f5; --accent-bg:#262a45; --code-bg:#20232d; --row-alt:#181b22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14161c; --side:#1a1d25; --fg:#e4e7ee; --muted:#9aa1b1; --line:#2c303b;
+  --accent:#9aa3f5; --accent-bg:#262a45; --code-bg:#20232d; --row-alt:#181b22; color-scheme:dark}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.6}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+nav{background:var(--side);border-right:1px solid var(--line);padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px}
+.brand{font-weight:600;font-size:16px;margin:0 0 24px 8px}
+.brand span{color:var(--muted);font-weight:400;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
+.group{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 6px 8px}
+nav a{display:block;padding:6px 10px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav a.on{background:var(--accent-bg);color:var(--accent);font-weight:500}
+main{padding-block:48px 80px;padding-left:max(16px,48px);padding-right:max(16px,env(safe-area-inset-right,0px),48px);min-width:0}
+.content{max-width:1080px}
+h1{font-size:32px;font-weight:600;margin:0 0 20px;letter-spacing:-.01em}
+h2{font-size:20px;font-weight:600;margin:44px 0 14px}
+h3{font-size:16px;font-weight:600;margin:28px 0 10px}
+p{margin:0 0 12px;max-width:80ch}
+main a{color:var(--accent)}
+main ul{margin:0 0 12px;padding-left:22px;max-width:80ch}
+.content>ul>li{margin-bottom:8px}
+/* plan page: lead, status line, cards */
+.lead{font-size:18px;line-height:1.55;max-width:62ch;margin-bottom:16px}
+.status{display:inline-flex;align-items:baseline;gap:9px;font-size:13.5px;color:var(--muted);background:var(--side);border:1px solid var(--line);border-radius:8px;padding:7px 14px;max-width:none}
+.status .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
+.cards{display:grid;gap:16px;margin-top:18px}
+.cards.three{grid-template-columns:minmax(0,1fr) minmax(0,1.38fr) minmax(0,1.5fr)}  /* widths follow the text lengths, so the three cards end level */
+.cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:20px 22px;background:var(--bg)}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{font-size:14.5px;line-height:1.6;margin:0 0 14px;max-width:none}
+.card p:last-child{margin-bottom:0}
+.card .num{align-self:flex-start;font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--accent);background:var(--accent-bg);border-radius:6px;padding:2px 9px;margin-bottom:12px}
+.card .data{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.card .data span{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+main a.tag{font-size:12.5px;color:var(--fg);text-decoration:none;background:var(--side);border:1px solid var(--line);border-radius:999px;padding:2px 11px;white-space:nowrap}
+main a.tag:hover{color:var(--accent);border-color:var(--accent)}
+main a.tag.opt{border-style:dashed;color:var(--muted)}
+.card .q{font-weight:500;margin-bottom:8px}
+.card .check{color:var(--muted)}
+@media (max-width:1180px){.cards.three{grid-template-columns:1fr}}
+@media (max-width:760px){.cards.two{grid-template-columns:1fr} .lead{font-size:17px}}
+code{white-space:nowrap;font-family:var(--mono);font-size:12.5px;color:var(--accent);background:var(--code-bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.box{border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;background:var(--side);border-bottom:1px solid var(--line);padding:10px 16px;white-space:nowrap}
+td{padding:9px 16px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:var(--row-alt)}
+.facts td:first-child{width:150px;color:var(--muted);white-space:nowrap}
+.facts .sub{margin-top:8px}
+.facts .t{white-space:nowrap}
+.facts ul{margin:4px 0 0;padding-left:20px}
+.ex th,.ex td{white-space:nowrap;font-family:var(--mono);font-size:12.5px;padding:8px 14px}
+.ex th code{font-size:12px}
+.ex td.null{color:var(--muted);opacity:.6}
+.ex tr.split td{border-top:2px solid var(--muted)}
+.code pre{margin:0;padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.6;white-space:pre}
+p.after{margin-top:14px}
+.hint{color:var(--muted);font-size:13px;margin-top:10px}
+@media (max-width:760px){.facts.stack td{display:block;width:auto} .facts.stack td:first-child{width:auto;font-weight:600;padding-bottom:0} .facts.stack td+td{border-top:0;padding-top:4px} .facts td:first-child{width:1%} .wrap{grid-template-columns:1fr;min-height:0} nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;border-right:0;border-bottom:1px solid var(--line);padding-block:12px} .brand{margin:0 10px 0 0;width:100%} .group{width:100%;margin:6px 0 0 2px} main{padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="brand">Market Simulator</div>
+  <div class="group">Plan</div>
+  <a href="./">Research plan</a>
+  <div class="group">Data</div>
+  <a href="fills.html">Fills</a>
+  <a href="transactions.html">Transactions</a>
+  <a href="snapshots.html">Snapshots</a>
+  <a href="bookdiffs.html">Book diffs</a>
+  <a href="levels.html">Order book depth</a>
+  <a class="on" href="events.html">Funding &amp; transfers</a>
+  <a href="contexts.html">Asset contexts</a>
+</nav>
+<main><div class="content">
+  <h1>Funding &amp; transfers</h1>
+  <p><b>Funding &amp; transfers</b> covers the account events that do not come from trading: funding payments, deposits, withdrawals, transfers between accounts and between perp and spot balances, vault deposits and withdrawals, staking, validator rewards, sub-account creation and a few more. On Hyperliquid's S3 bucket this dataset is called <code>misc_events_by_block</code>.</p>
+  <p>Each line is one block, with the events of that block in order. Blocks without events are kept with an empty list.</p>
+
+  <h2>Overview</h2>
+  <div class="box"><table class="facts"><tbody>
+    <tr><td>Time range</td><td><span class="t">2025-09-27 09:28:44</span> to <span class="t">2026-10-21 23:59:59</span> UTC
+      <div class="sub">No block is missing: every block from 744,217,001 to 1,192,505,337 is there.</div></td></tr>
+    <tr><td>Blocks</td><td>448,288,337</td></tr>
+    <tr><td>Events</td><td>28,630,524</td></tr>
+    <tr><td>Ledger updates</td><td>27,326,747 (transfers 23,407,663; deposits 1,443,154; withdrawals 1,325,677; vault, staking and other 1,150,253)</td></tr>
+    <tr><td>Funding</td><td>72,636 events, one per perp dex per hour, each listing every account's payment</td></tr>
+    <tr><td>Staking</td><td>456,841 (delegations 218,131; staking deposits 120,063; staking withdrawals 118,647)</td></tr>
+    <tr><td>Validator rewards</td><td>561,026</td></tr>
+    <tr><td>Priority-fee auctions</td><td>211,265 auction restarts</td></tr>
+    <tr><td>Sub-accounts</td><td>2,009 created</td></tr>
+    <tr><td>Size</td><td>88.5 GB compressed (lz4)</td></tr>
+    <tr><td>Markets</td><td>Funding for perps and HIP-3 perps; transfers of USDC and spot tokens</td></tr>
+  </tbody></table></div>
+  <p class="after">The same files are on Hyperliquid's S3 bucket at <code>s3://hl-mainnet-node-data/misc_events_by_block/</code> (requester pays). They start on 2025-09-27 at 09:28 UTC and are still being added.</p>
+
+  <h2>Example</h2>
+  <p>Three blocks from 2026-05-08, cut down. The first is the block where hourly funding is paid: it has one funding event for the main exchange and one for each HIP-3 dex, and each funding event lists every account that paid or received funding. The second has a staking event; the third has a deposit and a withdrawal.</p>
+  <div class="box code"><pre>{&quot;local_time&quot;: &quot;2026-05-08T00:00:00.707957122&quot;, &quot;block_time&quot;: &quot;2026-05-08T00:00:00.069722638&quot;, &quot;block_number&quot;: 987990728, &quot;events&quot;: [
+    {&quot;time&quot;: &quot;2026-05-08T00:00:00.069722638&quot;, &quot;hash&quot;: &quot;0x0000000000000000000000000000000000000000000000000000000000000000&quot;, &quot;inner&quot;: {&quot;Funding&quot;: {&quot;deltas&quot;: [
+        {&quot;user&quot;: &quot;0x000000000005dfe874f01071d0e05f99178a5cfc&quot;, &quot;coin&quot;: &quot;HYPE&quot;, &quot;funding_amount&quot;: &quot;0.12759&quot;, &quot;szi&quot;: &quot;-240.0&quot;, &quot;funding_rate&quot;: &quot;0.0000125&quot;},
+        {&quot;user&quot;: &quot;0x00000000002f3d928030df28cb15b27b56888b9b&quot;, &quot;coin&quot;: &quot;SOL&quot;, &quot;funding_amount&quot;: &quot;-0.000799&quot;, &quot;szi&quot;: &quot;-4.03&quot;, &quot;funding_rate&quot;: &quot;-0.0000022449&quot;},
+        {&quot;user&quot;: &quot;0x00000000002f3d928030df28cb15b27b56888b9b&quot;, &quot;coin&quot;: &quot;AVAX&quot;, &quot;funding_amount&quot;: &quot;0.000375&quot;, &quot;szi&quot;: &quot;-3.16&quot;, &quot;funding_rate&quot;: &quot;0.0000125&quot;},
+        ... 209,354 more deltas ...
+    ]}}},
+    ... 8 more Funding events, one per HIP-3 dex ...
+    {&quot;time&quot;: &quot;2026-05-08T00:00:00.069722638&quot;, &quot;hash&quot;: &quot;0x0000000000000000000000000000000000000000000000000000000000000000&quot;, &quot;inner&quot;: {&quot;GossipPriorityAuctionRestart&quot;: {&quot;slot_id&quot;: 0, &quot;previous_winner&quot;: {&quot;Ip&quot;: &quot;18.180.228.50&quot;}, &quot;end_gas&quot;: &quot;0.90508236&quot;}}},
+    ... 1 more GossipPriorityAuctionRestart ...
+    {&quot;time&quot;: &quot;2026-05-08T00:00:00.069722638&quot;, &quot;hash&quot;: &quot;0x0000000000000000000000000000000000000000000000000000000000000000&quot;, &quot;inner&quot;: {&quot;ValidatorRewards&quot;: {&quot;validator_to_reward&quot;: [
+        [&quot;0x000000000056f99d36b6f2e0c51fd41496bbacb8&quot;, &quot;0.22602416&quot;],
+        [&quot;0x15458aed3c7a49b215fbfa863c6ff550c31e1a31&quot;, &quot;0.21298884&quot;],
+        [&quot;0x30c66ebc7f5ef4f340b424a26e4d944f60129815&quot;, &quot;0.27555325&quot;],
+        ... 28 more validators ...
+    ]}}},
+    {&quot;time&quot;: &quot;2026-05-08T00:00:00.069722638&quot;, &quot;hash&quot;: &quot;0x0000000000000000000000000000000000000000000000000000000000000000&quot;, &quot;inner&quot;: {&quot;LedgerUpdate&quot;: {&quot;users&quot;: [&quot;0xc4bb9b6fda3112b381cb94f571bc72db541e7577&quot;, &quot;0xfefefefefefefefefefefefefefefefefefefefe&quot;], &quot;delta&quot;: {&quot;type&quot;: &quot;send&quot;, &quot;user&quot;: &quot;0xc4bb9b6fda3112b381cb94f571bc72db541e7577&quot;, &quot;destination&quot;: &quot;0xfefefefefefefefefefefefefefefefefefefefe&quot;, &quot;sourceDex&quot;: &quot;spot&quot;, &quot;destinationDex&quot;: &quot;spot&quot;, &quot;token&quot;: &quot;USDH&quot;, &quot;amount&quot;: &quot;4112.78614478&quot;, &quot;usdcValue&quot;: &quot;4112.786144&quot;, &quot;fee&quot;: &quot;0.0&quot;, &quot;nativeTokenFee&quot;: &quot;0.0&quot;, &quot;nonce&quot;: 0, &quot;feeToken&quot;: &quot;&quot;}}}}
+]}
+
+{&quot;local_time&quot;: &quot;2026-05-08T00:00:01.267563663&quot;, &quot;block_time&quot;: &quot;2026-05-08T00:00:00.821646404&quot;, &quot;block_number&quot;: 987990740, &quot;events&quot;: [
+    {&quot;time&quot;: &quot;2026-05-08T00:00:00.821646404&quot;, &quot;hash&quot;: &quot;0x1967744194dc6bb31ae1043ae38ad402068900272fdf8a85bd301f9453d0459d&quot;, &quot;inner&quot;: {&quot;Delegation&quot;: {&quot;user&quot;: &quot;0x65baa675fa9e5f6c7ae4541ebdb16c526de06f1f&quot;, &quot;validator&quot;: &quot;0x65baa675fa9e5f6c7ae4541ebdb16c526de06f1f&quot;, &quot;amount&quot;: &quot;9.69498786&quot;, &quot;is_undelegate&quot;: true}}}
+]}
+
+{&quot;local_time&quot;: &quot;2026-05-08T00:00:16.204696335&quot;, &quot;block_time&quot;: &quot;2026-05-08T00:00:16.068185948&quot;, &quot;block_number&quot;: 987990949, &quot;events&quot;: [
+    {&quot;time&quot;: &quot;2026-05-08T00:00:16.068185948&quot;, &quot;hash&quot;: &quot;0x12381a71d746f28eb2d4a3e062ca495097c3a2d06d7353961fe1de1b624b84eb&quot;, &quot;inner&quot;: {&quot;LedgerUpdate&quot;: {&quot;users&quot;: [&quot;0x1baf6e403642c3a3195f9f8980c700b212fd9a3d&quot;], &quot;delta&quot;: {&quot;type&quot;: &quot;deposit&quot;, &quot;usdc&quot;: &quot;30308.421863&quot;}}}},
+    {&quot;time&quot;: &quot;2026-05-08T00:00:16.068185948&quot;, &quot;hash&quot;: &quot;0x373e0f049f12d23da8aca58bc998cd93284a1e38980314857d7d99e2b311287b&quot;, &quot;inner&quot;: {&quot;LedgerUpdate&quot;: {&quot;users&quot;: [&quot;0xe501075c7a23dec7d588870c39ab01810f0658e8&quot;], &quot;delta&quot;: {&quot;type&quot;: &quot;withdraw&quot;, &quot;usdc&quot;: &quot;146.51&quot;, &quot;nonce&quot;: 1778198156395000, &quot;fee&quot;: &quot;1.0&quot;}}}}
+]}</pre></div>
+  <p class="hint">Scroll right for the full lines.</p>
+</div></main>
+</div>
+</body>
+</html>

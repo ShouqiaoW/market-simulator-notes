@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fills · Market Simulator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: docs page, fixed left nav grouped by data category, one dataset per page */
+:root{
+  --bg:#ffffff; --side:#f7f8fa; --fg:#1d2230; --muted:#5d6475; --line:#e3e6ec;
+  --accent:#4f5bd5; --accent-bg:#eceefc; --code-bg:#f3f4f8; --row-alt:#fafbfc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14161c; --side:#1a1d25; --fg:#e4e7ee; --muted:#9aa1b1; --line:#2c303b;
+  --accent:#9aa3f5; --accent-bg:#262a45; --code-bg:#20232d; --row-alt:#181b22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14161c; --side:#1a1d25; --fg:#e4e7ee; --muted:#9aa1b1; --line:#2c303b;
+  --accent:#9aa3f5; --accent-bg:#262a45; --code-bg:#20232d; --row-alt:#181b22; color-scheme:dark}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.6}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+nav{background:var(--side);border-right:1px solid var(--line);padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px}
+.brand{font-weight:600;font-size:16px;margin:0 0 24px 8px}
+.brand span{color:var(--muted);font-weight:400;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
+.group{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 6px 8px}
+nav a{display:block;padding:6px 10px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav a.on{background:var(--accent-bg);color:var(--accent);font-weight:500}
+main{padding-block:48px 80px;padding-left:max(16px,48px);padding-right:max(16px,env(safe-area-inset-right,0px),48px);min-width:0}
+.content{max-width:1080px}
+h1{font-size:32px;font-weight:600;margin:0 0 20px;letter-spacing:-.01em}
+h2{font-size:20px;font-weight:600;margin:44px 0 14px}
+h3{font-size:16px;font-weight:600;margin:28px 0 10px}
+p{margin:0 0 12px;max-width:80ch}
+main a{color:var(--accent)}
+main ul{margin:0 0 12px;padding-left:22px;max-width:80ch}
+.content>ul>li{margin-bottom:8px}
+/* plan page: lead, status line, cards */
+.lead{font-size:18px;line-height:1.55;max-width:62ch;margin-bottom:16px}
+.status{display:inline-flex;align-items:baseline;gap:9px;font-size:13.5px;color:var(--muted);background:var(--side);border:1px solid var(--line);border-radius:8px;padding:7px 14px;max-width:none}
+.status .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
+.cards{display:grid;gap:16px;margin-top:18px}
+.cards.three{grid-template-columns:minmax(0,1fr) minmax(0,1.38fr) minmax(0,1.5fr)}  /* widths follow the text lengths, so the three cards end level */
+.cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:20px 22px;background:var(--bg)}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{font-size:14.5px;line-height:1.6;margin:0 0 14px;max-width:none}
+.card p:last-child{margin-bottom:0}
+.card .num{align-self:flex-start;font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--accent);background:var(--accent-bg);border-radius:6px;padding:2px 9px;margin-bottom:12px}
+.card .data{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.card .data span{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+main a.tag{font-size:12.5px;color:var(--fg);text-decoration:none;background:var(--side);border:1px solid var(--line);border-radius:999px;padding:2px 11px;white-space:nowrap}
+main a.tag:hover{color:var(--accent);border-color:var(--accent)}
+main a.tag.opt{border-style:dashed;color:var(--muted)}
+.card .q{font-weight:500;margin-bottom:8px}
+.card .check{color:var(--muted)}
+@media (max-width:1180px){.cards.three{grid-template-columns:1fr}}
+@media (max-width:760px){.cards.two{grid-template-columns:1fr} .lead{font-size:17px}}
+code{white-space:nowrap;font-family:var(--mono);font-size:12.5px;color:var(--accent);background:var(--code-bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.box{border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;background:var(--side);border-bottom:1px solid var(--line);padding:10px 16px;white-space:nowrap}
+td{padding:9px 16px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:var(--row-alt)}
+.facts td:first-child{width:150px;color:var(--muted);white-space:nowrap}
+.facts .sub{margin-top:8px}
+.facts .t{white-space:nowrap}
+.facts ul{margin:4px 0 0;padding-left:20px}
+.ex th,.ex td{white-space:nowrap;font-family:var(--mono);font-size:12.5px;padding:8px 14px}
+.ex th code{font-size:12px}
+.ex td.null{color:var(--muted);opacity:.6}
+.ex tr.split td{border-top:2px solid var(--muted)}
+.code pre{margin:0;padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.6;white-space:pre}
+p.after{margin-top:14px}
+.hint{color:var(--muted);font-size:13px;margin-top:10px}
+@media (max-width:760px){.facts.stack td{display:block;width:auto} .facts.stack td:first-child{width:auto;font-weight:600;padding-bottom:0} .facts.stack td+td{border-top:0;padding-top:4px} .facts td:first-child{width:1%} .wrap{grid-template-columns:1fr;min-height:0} nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;border-right:0;border-bottom:1px solid var(--line);padding-block:12px} .brand{margin:0 10px 0 0;width:100%} .group{width:100%;margin:6px 0 0 2px} main{padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="brand">Market Simulator</div>
+  <div class="group">Plan</div>
+  <a href="./">Research plan</a>
+  <div class="group">Data</div>
+  <a class="on" href="fills.html">Fills</a>
+  <a href="transactions.html">Transactions</a>
+  <a href="snapshots.html">Snapshots</a>
+  <a href="bookdiffs.html">Book diffs</a>
+  <a href="levels.html">Order book depth</a>
+  <a href="events.html">Funding &amp; transfers</a>
+  <a href="contexts.html">Asset contexts</a>
+</nav>
+<main><div class="content">
+  <h1>Fills</h1>
+  <p><b>Fills</b> has every executed trade on Hyperliquid.</p>
+  <p>Each trade appears as two rows, one for the buyer and one for the seller, with the same <code>tid</code>.</p>
+
+  <h2>Overview</h2>
+  <div class="box"><table class="facts"><tbody>
+    <tr><td>Time range</td><td>2025-09-27 09:29:45 to 2026-10-21 23:59:59 UTC</td></tr>
+    <tr><td>Rows</td><td>3,249,213,063</td></tr>
+    <tr><td>Size</td><td>153 GB</td></tr>
+    <tr><td>Markets</td><td>Perps (199 markets), HIP-3 perps (9 dexes), spot (320 pairs), prediction markets</td></tr>
+  </tbody></table></div>
+
+  <h2>Example</h2>
+  <p>Two trades from 2026-03-10, all 35 columns. Rows 1–2 are one BTC trade; rows 3–4 are one AAVE liquidation.</p>
+  <div class="box"><table class="ex"><thead><tr><th><code>time</code></th><th><code>node_day</code></th><th><code>seq</code></th><th><code>block_number</code></th><th><code>coin</code></th><th><code>market</code></th><th><code>dex</code></th><th><code>user</code></th><th><code>side</code></th><th><code>crossed</code></th><th><code>px</code></th><th><code>sz</code></th><th><code>start_position</code></th><th><code>dir</code></th><th><code>closed_pnl</code></th><th><code>fee</code></th><th><code>fee_token</code></th><th><code>oid</code></th><th><code>tid</code></th><th><code>cloid</code></th><th><code>hash</code></th><th><code>twap_id</code></th><th><code>builder</code></th><th><code>builder_fee</code></th><th><code>priority_gas</code></th><th><code>deployer_fee</code></th><th><code>liquidated_user</code></th><th><code>liq_mark_px</code></th><th><code>liq_method</code></th><th><code>type</code></th><th><code>time_in_force</code></th><th><code>type_src</code></th><th><code>source</code></th><th><code>_created_at</code></th><th><code>_updated_at</code></th></tr></thead><tbody>
+<tr><td>2026-03-10 14:30:02.240</td><td>2026-03-10</td><td>5259535</td><td>919382937</td><td>BTC</td><td>perp</td><td>main</td><td>0xf5d81a135f756ca16544e53c20fc20643ec3ad53</td><td>A</td><td>false</td><td>69758.0</td><td>0.00015</td><td>-0.01677</td><td>Open Short</td><td>0.0</td><td>0.0</td><td>USDC</td><td>344448454769</td><td>834702246767046</td><td>0x914d36e5b3a3bc09c68f87c4cb5c44ca</td><td>0xd8b383f12fec04dfda2d0436ccab990209c900d6caef23b17c7c2f43eeefdeca</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td>Limit</td><td>Alo</td><td>orders</td><td>hl_s3</td><td class="null">null</td><td class="null">null</td></tr>
+<tr><td>2026-03-10 14:30:02.240</td><td>2026-03-10</td><td>5259534</td><td>919382937</td><td>BTC</td><td>perp</td><td>main</td><td>0xefa5cc30200a6f4e35de293e90016359b7567d21</td><td>B</td><td>true</td><td>69758.0</td><td>0.00015</td><td>-0.00015</td><td>Close Short</td><td>-0.36165</td><td>0.004708</td><td>USDC</td><td>344448495851</td><td>834702246767046</td><td>0xc8c2c2a944b1c4419df5cbf75b5d14cc</td><td>0xd8b383f12fec04dfda2d0436ccab990209c900d6caef23b17c7c2f43eeefdeca</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td>Limit</td><td>Ioc</td><td>orders</td><td>hl_s3</td><td class="null">null</td><td class="null">null</td></tr>
+<tr class="split"><td>2026-03-10 14:57:19.535</td><td>2026-03-10</td><td>5575927</td><td>919402936</td><td>AAVE</td><td>perp</td><td>main</td><td>0x1f692434101f4e4a95e9a525177a7e7ec60dcba6</td><td>A</td><td>false</td><td>113.8</td><td>1.5</td><td>-4.46</td><td>Open Short</td><td>0.0</td><td>0.022122</td><td>USDC</td><td>340744813309</td><td>909061627159166</td><td class="null">null</td><td>0xaf53ba1538c845d2b0cd0436ccf9b8020eac00fad3cb64a4531c6567f7cc1fbd</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td>0x2fa5e9262e3b0998641790304620477fc4bc2155</td><td>113.77</td><td>market</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td>hl_s3</td><td class="null">null</td><td class="null">null</td></tr>
+<tr><td>2026-03-10 14:57:19.535</td><td>2026-03-10</td><td>5575926</td><td>919402936</td><td>AAVE</td><td>perp</td><td>main</td><td>0x2fa5e9262e3b0998641790304620477fc4bc2155</td><td>B</td><td>true</td><td>113.8</td><td>1.5</td><td>-1.5</td><td>Close Short</td><td>2.565</td><td>0.076815</td><td>USDC</td><td>344481150317</td><td>909061627159166</td><td class="null">null</td><td>0xaf53ba1538c845d2b0cd0436ccf9b8020eac00fad3cb64a4531c6567f7cc1fbd</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td class="null">null</td><td>0x2fa5e9262e3b0998641790304620477fc4bc2155</td><td>113.77</td><td>market</td><td>Market</td><td>LiquidationMarket</td><td>shouqiao_orders_2026</td><td>hl_s3</td><td class="null">null</td><td class="null">null</td></tr>
+  </tbody></table></div>
+  <p class="hint">Scroll right for all columns.</p>
+</div></main>
+</div>
+</body>
+</html>

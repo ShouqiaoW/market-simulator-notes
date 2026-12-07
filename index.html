@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research plan · Market Simulator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: docs page, fixed left nav grouped by data category, one dataset per page */
+:root{
+  --bg:#ffffff; --side:#f7f8fa; --fg:#1d2230; --muted:#5d6475; --line:#e3e6ec;
+  --accent:#4f5bd5; --accent-bg:#eceefc; --code-bg:#f3f4f8; --row-alt:#fafbfc;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14161c; --side:#1a1d25; --fg:#e4e7ee; --muted:#9aa1b1; --line:#2c303b;
+  --accent:#9aa3f5; --accent-bg:#262a45; --code-bg:#20232d; --row-alt:#181b22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14161c; --side:#1a1d25; --fg:#e4e7ee; --muted:#9aa1b1; --line:#2c303b;
+  --accent:#9aa3f5; --accent-bg:#262a45; --code-bg:#20232d; --row-alt:#181b22; color-scheme:dark}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.6}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+nav{background:var(--side);border-right:1px solid var(--line);padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px}
+.brand{font-weight:600;font-size:16px;margin:0 0 24px 8px}
+.brand span{color:var(--muted);font-weight:400;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-left:6px}
+.group{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 6px 8px}
+nav a{display:block;padding:6px 10px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav a.on{background:var(--accent-bg);color:var(--accent);font-weight:500}
+main{padding-block:48px 80px;padding-left:max(16px,48px);padding-right:max(16px,env(safe-area-inset-right,0px),48px);min-width:0}
+.content{max-width:1080px}
+h1{font-size:32px;font-weight:600;margin:0 0 20px;letter-spacing:-.01em}
+h2{font-size:20px;font-weight:600;margin:44px 0 14px}
+h3{font-size:16px;font-weight:600;margin:28px 0 10px}
+p{margin:0 0 12px;max-width:80ch}
+main a{color:var(--accent)}
+main ul{margin:0 0 12px;padding-left:22px;max-width:80ch}
+.content>ul>li{margin-bottom:8px}
+/* plan page: lead, status line, cards */
+.lead{font-size:18px;line-height:1.55;max-width:62ch;margin-bottom:16px}
+.status{display:inline-flex;align-items:baseline;gap:9px;font-size:13.5px;color:var(--muted);background:var(--side);border:1px solid var(--line);border-radius:8px;padding:7px 14px;max-width:none}
+.status .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
+.cards{display:grid;gap:16px;margin-top:18px}
+.cards.three{grid-template-columns:minmax(0,1fr) minmax(0,1.38fr) minmax(0,1.5fr)}  /* widths follow the text lengths, so the three cards end level */
+.cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:20px 22px;background:var(--bg)}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{font-size:14.5px;line-height:1.6;margin:0 0 14px;max-width:none}
+.card p:last-child{margin-bottom:0}
+.card .num{align-self:flex-start;font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--accent);background:var(--accent-bg);border-radius:6px;padding:2px 9px;margin-bottom:12px}
+.card .data{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.card .data span{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+main a.tag{font-size:12.5px;color:var(--fg);text-decoration:none;background:var(--side);border:1px solid var(--line);border-radius:999px;padding:2px 11px;white-space:nowrap}
+main a.tag:hover{color:var(--accent);border-color:var(--accent)}
+main a.tag.opt{border-style:dashed;color:var(--muted)}
+.card .q{font-weight:500;margin-bottom:8px}
+.card .check{color:var(--muted)}
+@media (max-width:1180px){.cards.three{grid-template-columns:1fr}}
+@media (max-width:760px){.cards.two{grid-template-columns:1fr} .lead{font-size:17px}}
+code{white-space:nowrap;font-family:var(--mono);font-size:12.5px;color:var(--accent);background:var(--code-bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.box{border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;background:var(--side);border-bottom:1px solid var(--line);padding:10px 16px;white-space:nowrap}
+td{padding:9px 16px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:var(--row-alt)}
+.facts td:first-child{width:150px;color:var(--muted);white-space:nowrap}
+.facts .sub{margin-top:8px}
+.facts .t{white-space:nowrap}
+.facts ul{margin:4px 0 0;padding-left:20px}
+.ex th,.ex td{white-space:nowrap;font-family:var(--mono);font-size:12.5px;padding:8px 14px}
+.ex th code{font-size:12px}
+.ex td.null{color:var(--muted);opacity:.6}
+.ex tr.split td{border-top:2px solid var(--muted)}
+.code pre{margin:0;padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.6;white-space:pre}
+p.after{margin-top:14px}
+.hint{color:var(--muted);font-size:13px;margin-top:10px}
+@media (max-width:760px){.facts.stack td{display:block;width:auto} .facts.stack td:first-child{width:auto;font-weight:600;padding-bottom:0} .facts.stack td+td{border-top:0;padding-top:4px} .facts td:first-child{width:1%} .wrap{grid-template-columns:1fr;min-height:0} nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;border-right:0;border-bottom:1px solid var(--line);padding-block:12px} .brand{margin:0 10px 0 0;width:100%} .group{width:100%;margin:6px 0 0 2px} main{padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="brand">Market Simulator</div>
+  <div class="group">Plan</div>
+  <a class="on" href="./">Research plan</a>
+  <div class="group">Data</div>
+  <a href="fills.html">Fills</a>
+  <a href="transactions.html">Transactions</a>
+  <a href="snapshots.html">Snapshots</a>
+  <a href="bookdiffs.html">Book diffs</a>
+  <a href="levels.html">Order book depth</a>
+  <a href="events.html">Funding &amp; transfers</a>
+  <a href="contexts.html">Asset contexts</a>
+</nav>
+<main><div class="content">
+  <h1>Research plan</h1>
+  <p class="lead">Our goal is a market simulator: a generative model, trained on Hyperliquid data, that takes the state and history of the market at any moment and generates how it may evolve from there.</p>
+
+  <h2>Which sequence to generate</h2>
+  <p>The data give three choices.</p>
+  <div class="cards three">
+    <section class="card">
+      <span class="num">1</span>
+      <h3>Order book depth</h3>
+      <p>The sequence is the order book depth over time: the price and the total size at each level, on each side. Given the past, the model generates the order book depth for the time that follows. Fills and asset contexts can be given to the model as extra inputs.</p>
+      <div class="data"><span>Data</span><a class="tag" href="levels.html">Order book depth</a><a class="tag" href="fills.html">Fills</a><a class="tag" href="contexts.html">Asset contexts</a></div>
+    </section>
+    <section class="card">
+      <span class="num">2</span>
+      <h3>Book diffs</h3>
+      <p>The sequence is the book diffs, block by block: every change to every resting order, with the account that owns the order. Fills may be added to the sequence. Given the full order book and the accounts, the model generates the book diffs of the blocks that follow. This sequence keeps single orders and single traders, so the model can also predict what happens to one resting order and how one trader behaves.</p>
+      <div class="data"><span>Data</span><a class="tag" href="snapshots.html">Snapshots</a><a class="tag" href="bookdiffs.html">Book diffs</a><a class="tag opt" href="fills.html">possibly Fills</a></div>
+    </section>
+    <section class="card">
+      <span class="num">3</span>
+      <h3>Trader actions</h3>
+      <p>The sequence is the actions traders send to the exchange: orders, cancels and modifies, including the ones that are rejected or never fill. The model generates the actions, and an exchange engine executes them to produce the order book and the fills. The model learns how traders behave; the rules of the exchange are code. This sequence also keeps what traders tried to do, and it lets us ask how the market would behave under different rules.</p>
+      <div class="data"><span>Data</span><a class="tag" href="transactions.html">Transactions</a><a class="tag" href="snapshots.html">Snapshots</a></div>
+    </section>
+  </div>
+
+  <h2>What we evaluate</h2>
+  <p>A model is good if it helps a trader, and if this can be checked on real data that the model did not see in training. Four examples of what we can check:</p>
+  <div class="cards two">
+    <section class="card">
+      <h3>Realism</h3>
+      <p class="q">Do the generated paths look like the real market?</p>
+      <p class="check">Compare price, depth and spread in the generated paths and in the real data.</p>
+    </section>
+    <section class="card">
+      <h3>Alpha</h3>
+      <p class="q">After a real fill, how does the price move?</p>
+      <p class="check">Compare the profit or loss the model predicts for the fill with the real one.</p>
+    </section>
+    <section class="card">
+      <h3>Execution cost</h3>
+      <p class="q">What will it cost to trade a given size a little later?</p>
+      <p class="check">Compare the cost on the generated order books with the cost on the real ones.</p>
+    </section>
+    <section class="card">
+      <h3>Downside risk</h3>
+      <p class="q">How likely is it that a position loses more than a given amount over the coming period?</p>
+      <p class="check">Compare the model's probabilities with how often it really happened.</p>
+    </section>
+  </div>
+</div></main>
+</div>
+</body>
+</html>
